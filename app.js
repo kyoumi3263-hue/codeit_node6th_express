@@ -1,12 +1,51 @@
 import express from 'express';
-
+import tasks from './mock.js';
 const PORT = 3000;
 const app = express();
+app.use(express.json());
 
-app.get('/', (req, res) => {
-  res.send(
-    'Hello World, 마라탕을 먹고 속이 쓰리다. 그렇게까지 맵지도 않았던것같은데...'
-  );
+// app.get('/', (req, res) => {
+//   res.send(
+//     'Hello World, 이걸 공부하는게 맞는것일까 사람들 우수수 떨어져나가는중'
+//   );
+// });
+
+app.post('/tasks', (req, res) => {
+  const data = req.body;
+  const ids = tasks.map((task) => task.id); //[1, 2, 3, 4 ]
+  const nextId = Math.max(...ids) + 1; //...ids => ids 에 있는 것을 쫙 펼쳐서 전달.
+  const now = new Date();
+  const newTask = {
+    ...data,
+    id: nextId,
+    createdAt: now,
+    updatedAt: now,
+    isComplete: false,
+  };
+  tasks.push(newTask);
+
+  res.status(201).send(newTask);
+});
+
+app.get('/tasks', (req, res) => {
+  /* 쿼리 파라미터
+   * - sort: 'oldest'인경우
+   * -
+   */
+  const sort = req.query.sort;
+  let count = Number(req.query.count);
+
+  const compareFn =
+    sort === 'oldest'
+      ? (a, b) => a.createdAt - b.createdAt
+      : (a, b) => b.createdAt - a.createdAt;
+
+  let newTask = tasks.sort(compareFn);
+
+  if (count) {
+    newTask = newTask.slice(0, count);
+  }
+  res.send(newTask);
 });
 
 app.listen(PORT, (err) => {
