@@ -29,7 +29,7 @@ app.post('/tasks', (req, res) => {
 
 app.get('/tasks', (req, res) => {
   /* 쿼리 파라미터
-   * - sort: 'oldest'인경우
+   * - sort: 'oldest'인경우 오름차순
    * -
    */
   const sort = req.query.sort;
@@ -46,6 +46,16 @@ app.get('/tasks', (req, res) => {
     newTask = newTask.slice(0, count);
   }
   res.send(newTask);
+});
+
+app.get('/tasks/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const task = tasks.find((task) => task.id === id);
+  if (task) {
+    res.send(task);
+  } else {
+    res.status(404).send({ message: 'Cannot find given id' });
+  }
 });
 
 app.listen(PORT, (err) => {
