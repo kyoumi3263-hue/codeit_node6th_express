@@ -1,5 +1,6 @@
 import express from 'express';
 import tasks from './mock.js';
+
 const PORT = 3000;
 const app = express();
 app.use(express.json());
@@ -58,6 +59,30 @@ app.get('/tasks/:id', (req, res) => {
   }
 });
 
+app.patch('/tasks/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const task = tasks.find((task) => task.id === id);
+  if (task) {
+    Object.keys(req.body).forEach((key) => {
+      task[key] = req.body[key];
+    });
+    task.updatedAt = new Date();
+    res.send(task);
+  } else {
+    res.status(404).send({ message: 'cannot find given id' });
+  }
+});
+
+app.delete('/tasks/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const taskIdx = tasks.findIndex((task) => task.id === id);
+  if (taskIdx !== -1) {
+    const deletedTask = tasks.splice(taskIdx, 1);
+    res.send(deletedTask);
+  } else {
+    res.status(404).send({ message: 'cannot find given id' });
+  }
+});
 app.listen(PORT, (err) => {
   console.log(`Server Starged : ${PORT}의 문이여, 열려라 참깨`);
   console.log(err);
